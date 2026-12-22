@@ -57,37 +57,26 @@ body{
 .glow.g2{width:70vmax;height:70vmax;bottom:-36vmax;left:-24vmax;
   background:radial-gradient(closest-side,rgba(58,223,254,.14),rgba(58,223,254,.06) 46%,rgba(58,223,254,0) 100%);
   animation:drift2 41s ease-in-out infinite alternate}
-@keyframes drift1{from{transform:translate3d(0,0,0)}to{transform:translate3d(-4vmax,3vmax,0)}}
-@keyframes drift2{from{transform:translate3d(0,0,0)}to{transform:translate3d(5vmax,-3vmax,0)}}
-#fx{position:absolute;inset:0;width:100%;height:100%;opacity:.6;display:block}
+.map{position:absolute;left:0;right:0;top:16%;aspect-ratio:2/1;max-height:78vh;pointer-events:none}
+.map img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:.36}
+.map canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .shards{position:absolute;inset:0}
-.shard{position:absolute;height:7px;border-radius:99px;filter:blur(5px);opacity:.5;will-change:transform;transform-origin:center}
+.shard{position:absolute;height:6px;border-radius:99px;filter:blur(6px);opacity:.4;will-change:transform;transform-origin:center;animation-play-state:paused}
+body.ready .shard{animation-play-state:running}
 .shard::after{content:"";position:absolute;inset:0;border-radius:99px;
   background:linear-gradient(90deg,transparent 0%,currentColor 62%,#fff 100%);
   -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%);
   mask-image:linear-gradient(90deg,transparent 0%,#000 55%,#000 100%)}
-.s1{top:16%;right:8%;width:190px;color:rgba(198,254,44,.85);animation:fl 27s ease-in-out infinite alternate}
-.s2{top:31%;left:6%;width:150px;color:rgba(255,255,255,.6);animation:fl 33s ease-in-out infinite alternate-reverse}
-.s3{top:58%;right:14%;width:120px;color:rgba(58,223,254,.75);animation:fl 24s ease-in-out infinite alternate}
-.s4{top:74%;left:12%;width:170px;color:rgba(198,254,44,.6);animation:fl 37s ease-in-out infinite alternate-reverse}
-.s5{top:8%;left:26%;width:110px;color:rgba(255,255,255,.45);animation:fl 30s ease-in-out infinite alternate}
-.s6{top:46%;right:-4%;width:210px;color:rgba(198,254,44,.5);animation:fl 44s ease-in-out infinite alternate-reverse}
-.s7{top:88%;right:26%;width:130px;color:rgba(58,223,254,.5);animation:fl 35s ease-in-out infinite alternate}
-@keyframes fl{
-  from{transform:translate3d(0,0,0) rotate(-18deg)}
-  to{transform:translate3d(-38px,26px,0) rotate(-8deg)}
-}
-.fig{position:absolute;pointer-events:none;color:rgba(58,223,254,.5)}
+.s1{top:14%;right:8%;width:170px;color:rgba(198,254,44,.7);animation:fl 27s ease-in-out infinite alternate}
+.s3{top:64%;left:6%;width:150px;color:rgba(58,223,254,.6);animation:fl 24s ease-in-out infinite alternate}
+.s5{top:6%;left:28%;width:110px;color:rgba(255,255,255,.35);animation:fl 30s ease-in-out infinite alternate}
+@keyframes fl{from{transform:translate3d(0,0,0) rotate(-18deg)}to{transform:translate3d(-38px,26px,0) rotate(-8deg)}}
+.fig{position:absolute;pointer-events:none}
 .fig svg{display:block;width:100%;height:auto}
-.fig-hacker{left:-4%;bottom:-10%;width:min(26vw,260px);filter:blur(1.4px);animation:bob 24s ease-in-out infinite alternate}
+.fig-hacker{left:-5%;bottom:-12%;width:min(22vw,220px);filter:blur(1.6px);animation:bob 24s ease-in-out infinite alternate}
 .fig-hacker .fill{fill:url(#gHood)}
 .fig-hacker .cut{fill:#070A0F}
-.fig-expert{right:2%;top:3%;width:min(17vw,158px);filter:blur(.6px);animation:bob 29s ease-in-out infinite alternate-reverse}
-.fig-expert path{fill:none;stroke:rgba(198,254,44,.28);stroke-width:1.6;stroke-dasharray:16 12;animation:dash 14s linear infinite}
-.fig-expert circle{fill:rgba(198,254,44,.06);stroke:rgba(198,254,44,.14);stroke-width:1.2}
-@keyframes dash{to{stroke-dashoffset:-280}}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-14px)}}
-@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-16px)}}
 /* ---------- content ---------- */
 main{position:relative;z-index:1;width:100%;max-width:660px;margin:0 auto;text-align:center}
 .hero{padding-top:clamp(6px,2vw,18px)}
@@ -145,14 +134,14 @@ h1.hero-title{margin:0;line-height:0;font-size:0}
 footer{margin-top:clamp(34px,7vw,52px);font-size:12.5px;color:#5F6C7A;line-height:1.9}
 footer .sep{display:inline-block;margin:0 8px;color:#3A4552}
 @media (max-width:719px){
-  .fig,.shard{display:none}
   .glow{animation:none}
-  #fx{opacity:.45}
+  .map{left:-30%;right:-30%;top:23%}
+  .map img{opacity:.46}
+  .shards{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   .shard,.glow,.fig,.dot,.card{animation:none!important}
   .card{opacity:1;transform:none}
-  #fx{display:none}
   *{transition:none!important}
 }
 </style>
@@ -162,31 +151,12 @@ footer .sep{display:inline-block;margin:0 8px;color:#3A4552}
   <div class="grid"></div>
   <div class="glow g1"></div>
   <div class="glow g2"></div>
-  <canvas id="fx"></canvas>
+  <div class="map" aria-hidden="true">
+    <img src="worldmap.svg" alt="" width="640" height="320" loading="lazy" decoding="async">
+    <canvas id="fx"></canvas>
+  </div>
   <div class="shards">
-    <span class="shard s1"></span><span class="shard s2"></span><span class="shard s3"></span>
-    <span class="shard s4"></span><span class="shard s5"></span><span class="shard s6"></span>
-    <span class="shard s7"></span>
-  </div>
-  <div class="fig fig-hacker" aria-hidden="true">
-    <svg viewBox="0 0 300 300">
-      <defs>
-        <linearGradient id="gHood" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#3ADFFE" stop-opacity=".30"/>
-          <stop offset=".55" stop-color="#3ADFFE" stop-opacity=".10"/>
-          <stop offset="1" stop-color="#3ADFFE" stop-opacity="0"/>
-        </linearGradient>
-      </defs>
-      <path class="fill" d="M150 34c35 0 57 27 57 64 0 21-6 38-18 50 31 10 51 29 60 54 7 18 10 48 10 98H41c0-50 3-80 10-98 9-25 29-44 60-54-12-12-18-29-18-50 0-37 22-64 57-64Z"/>
-      <path class="cut" d="M150 76c-19 0-31 17-31 40s12 42 31 42 31-19 31-42-12-40-31-40Z"/>
-      <path class="cut" d="M150 176c-19 0-32 10-32 22h64c0-12-13-22-32-22Z" opacity=".5"/>
-    </svg>
-  </div>
-  <div class="fig fig-expert" aria-hidden="true">
-    <svg viewBox="0 0 300 300">
-      <circle cx="150" cy="150" r="118"/>
-      <path d="M150 52l66 25v56c0 42-31 71-66 82-35-11-66-40-66-82V77l66-25Z"/>
-    </svg>
+    <span class="shard s1"></span><span class="shard s3"></span><span class="shard s5"></span>
   </div>
 </div>
 
@@ -249,72 +219,44 @@ footer .sep{display:inline-block;margin:0 8px;color:#3A4552}
   if(!cv||!cv.getContext) return;
   var ctx=cv.getContext('2d');
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var LIME='198,254,44', CYAN='58,223,254', RED='255,77,94';
-  var W=0,H=0,nodes=[],packets=[],last=0,running=true;
+  var W=640,H=320,dpr=1,arcs=[],impacts=[],last=0,running=true,started=false,nextAt=0;
+  var LIME='198,254,44', RED='255,77,94', CYAN='58,223,254';
 
-  function build(){
-    var count=W<560?8:Math.min(24,Math.round(W/58));
-    nodes=[];
-    for(var i=0;i<count;i++){
-      nodes.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.10,vy:(Math.random()-.5)*.10,r:1.1+Math.random()*1.5,flash:0,shield:0});
-    }
-    packets=[];
+  var CITIES={
+    wdc:[-77,38.9], nyc:[-74,40.7], sfo:[-122.4,37.8], sao:[-46.6,-23.5],
+    lon:[-0.1,51.5], ber:[13.4,52.5], mos:[37.6,55.8], teh:[51.4,35.7],
+    tlv:[34.8,32.1], cai:[31.2,30.0], dub:[55.3,25.2], lag:[3.4,6.5],
+    mum:[72.9,19.1], sin:[103.8,1.35], bei:[116.4,39.9], seo:[127.0,37.6],
+    tok:[139.7,35.7], syd:[151.2,-33.9]
+  };
+  var ROUTES=[
+    ['mos','wdc'],['bei','wdc'],['teh','tlv'],['cai','lon'],
+    ['dub','sin'],['sao','lag'],['mum','syd'],['seo','tok'],
+    ['nyc','lon'],['sfo','bei'],['ber','mos'],['lag','lon']
+  ];
+  function xy(c){ var p=CITIES[c]; return [ (p[0]+180)/360*W, (90-p[1])/180*H ]; }
+  function bez(a,b,t){
+    var mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2;
+    var dx=b[0]-a[0], dy=b[1]-a[1], d=Math.sqrt(dx*dx+dy*dy)||1;
+    var k=Math.min(90, d*0.34);
+    var cx=mx - dy/d*k, cy=my + dx/d*k;
+    var u=1-t;
+    return [ u*u*a[0]+2*u*t*cx+t*t*b[0], u*u*a[1]+2*u*t*cy+t*t*b[1] ];
   }
   function resize(){
-    var dpr=Math.min(window.devicePixelRatio||1,1.5);
-    W=cv.clientWidth||window.innerWidth; H=cv.clientHeight||window.innerHeight;
+    dpr=Math.min(window.devicePixelRatio||1,1.5);
     cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
     ctx.setTransform(dpr,0,0,dpr,0,0);
-    build();
   }
-  function spawn(){
-    if(nodes.length<2) return;
-    var a=nodes[Math.floor(Math.random()*nodes.length)], b=null, best=1e9;
-    for(var i=0;i<nodes.length;i++){
-      var n=nodes[i]; if(n===a) continue;
-      var d=(n.x-a.x)*(n.x-a.x)+(n.y-a.y)*(n.y-a.y);
-      if(d<best && d>400){best=d;b=n;}
-    }
-    if(!b) return;
-    var atk=Math.random()<0.42;
-    packets.push({x:a.x,y:a.y,x0:a.x,y0:a.y,x1:b.x,y1:b.y,t:0,dur:atk?900+Math.random()*700:700+Math.random()*900,atk:atk,target:b,trail:[]});
-  }
-  function drawStatic(){
-    ctx.clearRect(0,0,W,H);
-    linkAll(); nodeAll();
-  }
-  function linkAll(){
-    for(var i=0;i<nodes.length;i++){
-      for(var j=i+1;j<nodes.length;j++){
-        var a=nodes[i],b=nodes[j];
-        var dx=a.x-b.x,dy=a.y-b.y,d2=dx*dx+dy*dy;
-        if(d2<210*210){
-          var al=(1-d2/(210*210))*0.16;
-          ctx.strokeStyle='rgba('+CYAN+','+al.toFixed(3)+')';
-          ctx.lineWidth=1;
-          ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
-        }
-      }
-    }
-  }
-  function nodeAll(){
-    for(var i=0;i<nodes.length;i++){
-      var n=nodes[i];
-      if(n.flash>0){
-        var f=n.flash;
-        ctx.beginPath();ctx.arc(n.x,n.y,n.r+7*(1-f)+4,0,6.2832);
-        ctx.strokeStyle='rgba('+RED+','+(f*0.7).toFixed(3)+')';ctx.lineWidth=1.4;ctx.stroke();
-        n.flash-=0.014; if(n.flash<0) n.flash=0;
-      }
-      if(n.shield>0){
-        var s=n.shield;
-        ctx.beginPath();ctx.arc(n.x,n.y,n.r+10*(1-s)+6,0,6.2832);
-        ctx.strokeStyle='rgba('+LIME+','+(s*0.75).toFixed(3)+')';ctx.lineWidth=1.6;ctx.stroke();
-        n.shield-=0.018; if(n.shield<0) n.shield=0;
-      }
-      ctx.beginPath();ctx.arc(n.x,n.y,n.r,0,6.2832);
-      ctx.fillStyle='rgba('+CYAN+',0.55)';ctx.fill();
-    }
+  function spawn(now){
+    var max=W<560?4:7;
+    if(arcs.length>=max) return;
+    var r=ROUTES[Math.floor(Math.random()*ROUTES.length)];
+    var flip=Math.random()<0.5;
+    var a=xy(flip?r[1]:r[0]), b=xy(flip?r[0]:r[1]);
+    var dur=900+Math.random()*600;
+    arcs.push({a:a,b:b,t:0,dur:dur,atk:Math.random()<0.72});
+    nextAt=now+dur*0.55+Math.random()*400;
   }
   function step(ts){
     if(!running) return;
@@ -322,57 +264,70 @@ footer .sep{display:inline-block;margin:0 8px;color:#3A4552}
     if(ts-last<gap){requestAnimationFrame(step);return;}
     last=ts;
     ctx.clearRect(0,0,W,H);
-    linkAll();
-    for(var i=0;i<nodes.length;i++){
-      var n=nodes[i];
-      n.x+=n.vx; n.y+=n.vy;
-      if(n.x<0||n.x>W) n.vx*=-1;
-      if(n.y<0||n.y>H) n.vy*=-1;
-      n.x=Math.max(0,Math.min(W,n.x)); n.y=Math.max(0,Math.min(H,n.y));
-    }
-    if(packets.length<7 && Math.random()<0.035) spawn();
-    for(var p=packets.length-1;p>=0;p--){
-      var q=packets[p];
+    if(ts>nextAt) spawn(ts);
+    for(var i=arcs.length-1;i>=0;i--){
+      var q=arcs[i];
       q.t+=Math.min(60,30)/q.dur;
       if(q.t>=1){
-        q.target.flash=1;
-        if(q.atk && Math.random()<0.6) q.target.shield=1;
-        packets.splice(p,1);
-        continue;
+        impacts.push({x:q.b[0],y:q.b[1],t:0,atk:q.atk});
+        arcs.splice(i,1); continue;
       }
-      var e=q.t<.5?2*q.t*q.t:1-Math.pow(-2*q.t+2,2)/2;
-      var x=q.x0+(q.x1-q.x0)*e, y=q.y0+(q.y1-q.y0)*e;
-      q.trail.push([x,y]); if(q.trail.length>7) q.trail.shift();
-      var col=q.atk?RED:CYAN;
-      for(var k=0;k<q.trail.length;k++){
-        var al=(k/q.trail.length)*0.5;
-        ctx.beginPath();ctx.arc(q.trail[k][0],q.trail[k][1],q.atk?1.7:1.3,0,6.2832);
-        ctx.fillStyle='rgba('+col+','+al.toFixed(3)+')';ctx.fill();
+      var head=q.t, tail=Math.max(0,q.t-0.32);
+      var steps=16, col=q.atk?RED:LIME;
+      for(var k=0;k<steps;k++){
+        var t0=tail+(head-tail)*(k/steps), t1=tail+(head-tail)*((k+1)/steps);
+        var p0=bez(q.a,q.b,t0), p1=bez(q.a,q.b,t1);
+        ctx.beginPath();ctx.moveTo(p0[0],p0[1]);ctx.lineTo(p1[0],p1[1]);
+        ctx.strokeStyle='rgba('+col+','+((k/steps)*0.55).toFixed(3)+')';
+        ctx.lineWidth=1.2;ctx.stroke();
       }
-      ctx.beginPath();ctx.arc(x,y,q.atk?2.6:2,0,6.2832);
-      ctx.fillStyle='rgba('+col+',0.95)';ctx.fill();
+      var h=bez(q.a,q.b,head);
+      ctx.beginPath();ctx.arc(h[0],h[1],1.9,0,6.2832);
+      ctx.fillStyle='rgba(255,255,255,0.9)';ctx.fill();
     }
-    nodeAll();
+    for(var j=impacts.length-1;j>=0;j--){
+      var m=impacts[j];
+      m.t+=0.045;
+      if(m.t>=1){impacts.splice(j,1);continue;}
+      var r0=2+m.t*11;
+      ctx.beginPath();ctx.arc(m.x,m.y,r0,0,6.2832);
+      ctx.strokeStyle='rgba('+(m.atk?RED:LIME)+','+(0.75*(1-m.t)).toFixed(3)+')';
+      ctx.lineWidth=1.4;ctx.stroke();
+      ctx.beginPath();ctx.arc(m.x,m.y,r0*0.45,0,6.2832);
+      ctx.strokeStyle='rgba('+LIME+','+(0.5*(1-m.t)).toFixed(3)+')';
+      ctx.lineWidth=1;ctx.stroke();
+    }
     requestAnimationFrame(step);
   }
   function start(){
+    if(started) return; started=true;
+    document.body.classList.add('ready');
     resize();
-    if(reduce){drawStatic();return;}
+    if(reduce){
+      ctx.clearRect(0,0,W,H);
+      for(var i=0;i<ROUTES.length;i++){
+        var a=xy(ROUTES[i][0]), b=xy(ROUTES[i][1]);
+        var p0=bez(a,b,0.0);
+        ctx.beginPath();
+        for(var t=0;t<=1;t+=0.05){ var p=bez(a,b,t); if(t===0)ctx.moveTo(p[0],p[1]); else ctx.lineTo(p[0],p[1]); }
+        ctx.strokeStyle='rgba('+LIME+',0.18)';ctx.lineWidth=1;ctx.stroke();
+      }
+      return;
+    }
     requestAnimationFrame(step);
-    var rt;
-    window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(resize,180);},{passive:true});
     document.addEventListener('visibilitychange',function(){
       running=!document.hidden;
       if(running){last=0;requestAnimationFrame(step);}
     });
   }
   function boot(){
-    var idle=window.requestIdleCallback||function(f){return setTimeout(f,180);};
-    idle(start,{timeout:1500});
+    var idle=window.requestIdleCallback||function(f){return setTimeout(f,220);};
+    idle(start,{timeout:1800});
   }
   if(document.readyState==='complete') boot();
   else window.addEventListener('load',boot,{once:true});
 })();
+
 </script>
 </body>
 </html>
